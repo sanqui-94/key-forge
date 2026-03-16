@@ -1,6 +1,6 @@
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, OrganizationSwitcher } from "@clerk/nextjs";
 import Link from "next/link";
-import { KeyIcon, LayoutDashboard, Settings } from "lucide-react";
+import { KeyIcon, LayoutDashboard, Settings, Users } from "lucide-react";
 
 export default function AppLayout({
     children,
@@ -32,6 +32,13 @@ export default function AppLayout({
                         API Keys
                     </Link>
                     <Link
+                        href="/settings/team"
+                        className="flex items-center px-4 py-2 text-sm font-medium text-zinc-600 rounded-md hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                        <Users className="h-4 w-4 mr-3" />
+                        Team
+                    </Link>
+                    <Link
                         href="/settings/general"
                         className="flex items-center px-4 py-2 text-sm font-medium text-zinc-600 rounded-md hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
@@ -48,6 +55,11 @@ export default function AppLayout({
                         <KeyIcon className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
                     </div>
                     <div className="flex items-center space-x-4 ml-auto">
+                        <OrganizationSwitcher
+                            afterCreateOrganizationUrl="/dashboard"
+                            afterSelectOrganizationUrl="/dashboard"
+                            afterLeaveOrganizationUrl="/dashboard"
+                        />
                         <UserButton />
                     </div>
                 </header>
