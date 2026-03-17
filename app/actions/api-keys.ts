@@ -150,14 +150,14 @@ export async function revokeApiKey(keyId: string) {
     throw new Error("Unauthorized");
   }
 
-  const whereClause: Prisma.ApiKeyWhereUniqueInput = orgId
+  const whereClause: Prisma.ApiKeyWhereInput = orgId
     ? orgRole === "org:admin"
       ? { id: keyId, organizationId: orgId }
       : { id: keyId, organizationId: orgId, userId }
     : { id: keyId, userId, organizationId: null };
 
   // Ensure the key exists and belongs to the user/org
-  const key = await prisma.apiKey.findUnique({
+  const key = await prisma.apiKey.findFirst({
     where: whereClause,
   });
 
@@ -185,13 +185,13 @@ export async function getApiKeyDetails(keyId: string) {
     throw new Error("Unauthorized");
   }
 
-  const whereClause: Prisma.ApiKeyWhereUniqueInput = orgId
+  const whereClause: Prisma.ApiKeyWhereInput = orgId
     ? orgRole === "org:admin"
       ? { id: keyId, organizationId: orgId }
       : { id: keyId, organizationId: orgId, userId }
     : { id: keyId, userId, organizationId: null };
 
-  const key = await prisma.apiKey.findUnique({
+  const key = await prisma.apiKey.findFirst({
     where: whereClause,
     include: {
       UsageLog: {
