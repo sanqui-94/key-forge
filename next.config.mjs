@@ -1,4 +1,10 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {}
+import withBundleAnalyzer from "@next/bundle-analyzer";
 
-export default nextConfig
+const analyzer = withBundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+});
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {};
+
+export default analyzer(nextConfig);
