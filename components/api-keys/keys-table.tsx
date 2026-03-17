@@ -3,6 +3,7 @@
 import { useTransition, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import { MoreHorizontal, Trash, Key, AlertCircle } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 
 import {
   Table,
@@ -37,11 +38,13 @@ type ApiKey = Awaited<ReturnType<typeof getApiKeys>>[0];
 export function KeysTable({ initialKeys }: { initialKeys: ApiKey[] }) {
   const [isPending, startTransition] = useTransition();
   const [keyToRevoke, setKeyToRevoke] = useState<ApiKey | null>(null);
+  const [revocationError, setRevocationError] = useState<string | null>(null);
   const router = useRouter();
 
   const handleRevoke = async () => {
     if (!keyToRevoke) return;
 
+    setRevocationError(null);
     startTransition(async () => {
       try {
         await revokeApiKey(keyToRevoke.id);
@@ -49,6 +52,7 @@ export function KeysTable({ initialKeys }: { initialKeys: ApiKey[] }) {
         router.refresh(); // Refresh the page to get updated data
       } catch (error) {
         console.error("Failed to revoke key:", error);
+        setRevocationError(error instanceof Error ? error.message : "An unexpected error occurred while revoking the key.");
       }
     });
   };
@@ -93,8 +97,12 @@ export function KeysTable({ initialKeys }: { initialKeys: ApiKey[] }) {
         <TableBody>
           {initialKeys.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={6} className="text-center py-8 text-zinc-500">
-                No API keys found. Create one to get started.
+              <TableCell colSpan={6} className="p-0">
+                <EmptyState
+                  icon={Key}
+                  title="No API keys yet"
+                  description="Create your first API key to start integrating with Key Forge."
+                />
               </TableCell>
             </TableRow>
           ) : (
@@ -129,7 +137,7 @@ export function KeysTable({ initialKeys }: { initialKeys: ApiKey[] }) {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => router.push(`/dashboard/keys/${key.id}`)}>
+                      <DropdownMenuItem onClick={() => router.push(`/keys/${key.id}`)}>
                         <Key className="mr-2 h-4 w-4" />
                         View Details
                       </DropdownMenuItem>
@@ -154,7 +162,12 @@ export function KeysTable({ initialKeys }: { initialKeys: ApiKey[] }) {
         </TableBody>
       </Table>
 
-      <Dialog open={!!keyToRevoke} onOpenChange={(open) => !open && setKeyToRevoke(null)}>
+      <Dialog open={!!keyToRevoke} onOpenChange={(open) => {
+        if (!open) {
+          setKeyToRevoke(null);
+          setRevocationError(null);
+        }
+      }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center text-red-600 dark:text-red-500">
@@ -166,6 +179,12 @@ export function KeysTable({ initialKeys }: { initialKeys: ApiKey[] }) {
               <span className="font-semibold text-zinc-900 dark:text-zinc-50">{keyToRevoke?.name}</span>
               &quot;? Any applications using this key will immediately lose access. This action cannot be undone.
             </DialogDescription>
+            {revocationError && (
+              <div className="mt-4 p-3 rounded-md bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 flex items-start gap-2 text-sm text-red-600 dark:text-red-400">
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                <p>{revocationError}</p>
+              </div>
+            )}
           </DialogHeader>
           <DialogFooter className="mt-4">
             <Button variant="outline" onClick={() => setKeyToRevoke(null)} disabled={isPending}>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
@@ -14,6 +15,21 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+export const metadata: Metadata = {
+  title: {
+    default: "Key Forge — Secure API Key Management",
+    template: "%s | Key Forge",
+  },
+  description:
+    "Create, manage, and monitor API keys with built-in team collaboration, usage analytics, and enterprise-grade security.",
+  openGraph: {
+    title: "Key Forge — Secure API Key Management",
+    description:
+      "Create, manage, and monitor API keys with built-in team collaboration, usage analytics, and enterprise-grade security.",
+    type: "website",
+  },
+};
 
 export default function RootLayout({
   children,

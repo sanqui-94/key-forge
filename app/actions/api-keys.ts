@@ -1,10 +1,11 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser, clerkClient } from "@clerk/nextjs/server";
 import { Scope, UsageLog, Prisma } from "@/generated/prisma/client";
 import { randomBytes, createHash } from "crypto";
 import { upsertUser } from "@/lib/services/user.service";
+import { upsertOrganization } from "@/lib/services/organization.service";
 
 export async function getApiKeys() {
   const { userId, orgId, orgRole } = await auth();
@@ -24,6 +25,22 @@ export async function getApiKeys() {
         id: clerkUser.id,
         email: primaryEmail.emailAddress,
       });
+    }
+  }
+  
+  // Fallback: Ensure organization exists in Prisma
+  if (orgId) {
+    const org = await prisma.organization.findUnique({ where: { id: orgId } });
+    if (!org) {
+      const client = await clerkClient();
+      const clerkOrg = await client.organizations.getOrganization({ organizationId: orgId });
+      if (clerkOrg) {
+        await upsertOrganization({
+          id: clerkOrg.id,
+          name: clerkOrg.name,
+          slug: clerkOrg.slug,
+        });
+      }
     }
   }
 
@@ -71,6 +88,22 @@ export async function createApiKey(data: { name: string; scopes?: Scope[] }) {
         id: clerkUser.id,
         email: primaryEmail.emailAddress,
       });
+    }
+  }
+
+  // Fallback: Ensure organization exists in Prisma (Resolves P2003 FK Violation)
+  if (orgId) {
+    const org = await prisma.organization.findUnique({ where: { id: orgId } });
+    if (!org) {
+      const client = await clerkClient();
+      const clerkOrg = await client.organizations.getOrganization({ organizationId: orgId });
+      if (clerkOrg) {
+        await upsertOrganization({
+          id: clerkOrg.id,
+          name: clerkOrg.name,
+          slug: clerkOrg.slug,
+        });
+      }
     }
   }
 
